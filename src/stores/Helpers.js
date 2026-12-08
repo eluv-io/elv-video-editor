@@ -129,10 +129,11 @@ export const LoadVideo = async ({
         offeringKeys.map(async offering => {
           try {
             videoObject.availableOfferings[offering].playoutFormats = Object.keys(
-              videoObject.metadata.offerings[offering]?.playout?.playout_formats || {}
+              videoObject.metadata?.offerings?.[offering]?.playout?.playout_formats || {}
             );
 
             if(
+              !videoObject.isLive &&
               !videoObject.availableOfferings[offering].playoutFormats.find(format =>
                 ["hls-clear", "hls-aes128"].includes(format)
               )
@@ -157,6 +158,7 @@ export const LoadVideo = async ({
             }
           } catch(error) {
             console.warn(`Unable to load offering details for ${offering}`);
+            console.warn(error);
           }
         })
       );

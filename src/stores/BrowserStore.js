@@ -262,24 +262,25 @@ class BrowserStore {
 
           const offering = metadata?.offerings?.default ?
             "default" :
-            Object.keys(metadata?.offerings || {})[0];
+            Object.keys(metadata?.offerings || {})[0] || "default";
 
           duration = metadata?.offerings?.[offering]?.media_struct?.duration_rat;
 
-          if(duration) {
-            isVideo = true;
-            duration = this.FormatDuration(duration);
-          }
-
-          const videoKey = Object.keys(metadata?.offerings?.[offering]?.media_struct?.streams).find(key => key.startsWith("video"));
+          const videoKey = Object.keys(metadata?.offerings?.[offering]?.media_struct?.streams || {}).find(key => key.startsWith("video"));
           if(videoKey) {
-            frameRate = metadata.offerings[offering].media_struct.streams[videoKey].rate;
+            frameRate = metadata.offerings?.[offering].media_struct.streams[videoKey].rate;
           }
 
           isLiveStream = !!metadata?.live_recording;
           isLive = isLiveStream && metadata.live_recording?.status?.state === "active";
           vods = metadata.live_recording_copies;
+
+          if(duration || isLiveStream) {
+            isVideo = true;
+            duration = this.FormatDuration(duration);
+          }
         } catch(error) {
+          console.warn(error);
           if(error.status === 403) {
             forbidden = true;
           }

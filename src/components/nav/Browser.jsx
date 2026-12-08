@@ -1206,7 +1206,7 @@ const ContentBrowserSelect = ({item, navigate}) => {
   }
 
   if(item.objectId) {
-    if(item.isLiveStream) {
+    if(item.isLiveStream && !item.isLive) {
       if(!item.vods || Object.keys(item.vods).length === 0) {
         // No vods, must create new
         browserStore.SetLiveToVodFormFields({
