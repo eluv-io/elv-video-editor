@@ -1,4 +1,4 @@
-import {flow, makeAutoObservable} from "mobx";
+import {flow, makeAutoObservable, runInAction} from "mobx";
 import VideoStore from "@/stores/VideoStore.js";
 import {HashString, Unproxy} from "@/utils/Utils.js";
 import UrlJoin from "url-join";
@@ -1111,9 +1111,13 @@ class CompositionStore {
   });
 
   TogglePartialSegments = flow(function * () {
-    this.compositionObject.noPartialSegments = !this.compositionObject.noPartialSegments;
+    const originalSetting = this.compositionObject.noPartialSegments;
 
-    yield this.UpdateComposition();
+    this.PerformAction({
+      label: "Toggle Splicing Behavior",
+      Action: () => runInAction(() => this.compositionObject.noPartialSegments = !originalSetting),
+      Undo: () => runInAction(() => this.compositionObject.noPartialSegments = originalSetting)
+    });
   });
 
   SaveComposition = flow(function * () {
@@ -1681,7 +1685,7 @@ class CompositionStore {
     }
   });
 
-  PerformAction({label, Action, ...attrs}, fromRedo=false) {
+  PerformAction({label, Action, Undo, ...attrs}, fromRedo=false) {
     clearTimeout(this.updateTimeout);
 
     const originalData = {
@@ -1696,14 +1700,15 @@ class CompositionStore {
       id: this.rootStore.NextId(),
       label,
       Action,
-      Undo: () => {
-        this.clips = {
-          ...this.clips,
-          ...originalData.clips
-        };
-        this.clipIdList = originalData.clipIdList;
-        this.selectedClipIdList = originalData.selectedClipIdList;
-      },
+      Undo: Undo ||
+        (() => {
+          this.clips = {
+            ...this.clips,
+            ...originalData.clips
+          };
+          this.clipIdList = originalData.clipIdList;
+          this.selectedClipIdList = originalData.selectedClipIdList;
+        }),
       addedAt: Date.now(),
       ...attrs
     });
