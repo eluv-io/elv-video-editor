@@ -934,6 +934,7 @@ class CompositionStore {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       offeringKey,
+      no_partial_segments: type !== "ai",
       source_info: {
         libraryId: sourceLibraryId,
         objectId: sourceObjectId,
@@ -1082,6 +1083,14 @@ class CompositionStore {
         metadata: Unproxy(this.secondarySourceIds)
       });
 
+      yield this.client.ReplaceMetadata({
+        libraryId,
+        objectId,
+        writeToken,
+        metadataSubtree: UrlJoin("/channel", "offerings", compositionKey, "no_partial_segs"),
+        metadata: this.compositionObject.noPartialSegments || false
+      });
+
       if(updatePlayoutUrl) {
         yield this.GetCompositionPlayoutUrl();
       }
@@ -1099,6 +1108,12 @@ class CompositionStore {
     } finally {
       this.loading = false;
     }
+  });
+
+  TogglePartialSegments = flow(function * () {
+    this.compositionObject.noPartialSegments = !this.compositionObject.noPartialSegments;
+
+    yield this.UpdateComposition();
   });
 
   SaveComposition = flow(function * () {
@@ -1347,6 +1362,7 @@ class CompositionStore {
       initialPromptDuration: metadata?.source_info?.promptDuration,
       initialProfile: metadata?.source_info?.profile,
       name: metadata?.display_name || metadata?.name,
+      noPartialSegments: metadata.no_partial_segs || false,
       compositionKey,
       metadata
     };

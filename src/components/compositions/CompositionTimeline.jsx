@@ -32,6 +32,7 @@ import LinkIcon from "@/assets/icons/v2/external-link.svg";
 import DiscardDraftIcon from "@/assets/icons/v2/discard-draft.svg";
 import ReloadIcon from "@/assets/icons/v2/reload.svg";
 import ReorderIcon from "@/assets/icons/v2/sort-clips.svg";
+import PartialIcon from "@/assets/icons/partial.svg";
 
 const S = CreateModuleClassMatcher(TimelineStyles);
 
@@ -116,6 +117,22 @@ const TimelineTopBar = observer(() => {
           onClick={() => compositionStore.videoStore.SetClipMark({outFrame: compositionStore.videoStore.frame})}
         />
         <div className={S("toolbar__separator")}/>
+        {
+          !compositionStore.compositionObject ? null :
+            <>
+              <IconButton
+                icon={PartialIcon}
+                highlight={compositionStore.compositionObject?.noPartialSegments}
+                label={
+                  compositionStore.compositionObject?.noPartialSegments ?
+                    "Splicing Only at Existing IDR Frames" :
+                    "Splicing Anywhere"
+                }
+                onClick={async () => await compositionStore.TogglePartialSegments()}
+              />
+              <div className={S("toolbar__separator")}/>
+            </>
+        }
         <IconButton
           icon={ReloadIcon}
           label="Reload"
